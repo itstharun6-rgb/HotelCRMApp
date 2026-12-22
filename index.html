@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Management CRM</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#26334a}
+.sidebar{width:245px;background:#14213d;color:white;position:fixed;top:0;bottom:0;left:0;padding:22px 14px;overflow:auto}
+.brand{font-size:22px;font-weight:bold;margin:8px 10px 28px}
+.sidebar button{display:block;width:100%;padding:12px;margin:3px 0;border:0;border-radius:7px;background:transparent;color:#dce5f5;text-align:left;cursor:pointer}
+.sidebar button:hover,.sidebar button.active{background:#3659a5;color:white}
+main{margin-left:245px;padding:25px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+header h1{margin:0;font-size:26px}
+.status{color:#168653;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px}
+.card,.panel{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 8px #0000000b}
+.card p{color:#758198;font-size:13px;margin:0 0 12px}
+.card h2{margin:0;color:#3159ad}
+.panel{margin-bottom:20px}
+h3{margin-top:0}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d9deea;border-radius:6px}
+textarea{min-height:42px}
+form button{background:#3159ad;color:white;border:0;border-radius:6px;padding:12px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:600px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #e8ebf1;font-size:13px}
+th{background:#f4f6fa;color:#526078}
+.table-wrap{overflow:auto}
+.delete{background:#ffecec;color:#bd3535;border:0;padding:7px;border-radius:5px;cursor:pointer}
+.empty{color:#8993a4;padding:18px}
+.hidden{display:none}
+@media(max-width:800px){
+.sidebar{position:relative;width:100%;height:auto}
+.sidebar button{display:inline-block;width:auto}
+main{margin:0;padding:15px}
+.cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:500px){form{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+<div class="brand">🏨 Hotel CRM</div>
+<nav id="menu"></nav>
+</aside>
+
+<main>
+<header>
+<h1 id="pageTitle">Dashboard</h1>
+<span class="status">● System Ready</span>
+</header>
+<div id="content"></div>
+</main>
+
+<script>
+const modules=[
+"Dashboard","Property Management","Room Management","Reservations",
+"Guest CRM","Front Office","Housekeeping","Enquiry Management",
+"Complaints & Feedback","Billing & Payments","Staff Management",
+"Reports & Analytics","Settings"
+];
+
+const definitions={
+"Property Management":{
+key:"properties",fields:[
+["name","Property Name"],["address","Address"],["city","City"],["country","Country"]
+]},
+"Room Management":{
+key:"rooms",fields:[
+["room_number","Room Number"],["room_type","Room Type"],
+["price_per_night","Price Per Night","number"],
+["status","Status","select","Available,Occupied,Maintenance"],
+["amenities","Amenities"]
+]},
+"Reservations":{
+key:"reservations",fields:[
+["guest_name","Guest Name"],["room_number","Room Number"],
+["check_in","Check-in Date","date"],["check_out","Check-out Date","date"],
+["adults","Adults","number"],["children","Children","number"],
+["total_amount","Total Amount","number"],
+["status","Status","select","Pending,Confirmed,Cancelled,Checked In,Checked Out"]
+]},
+"Guest CRM":{
+key:"guests",fields:[
+["full_name","Full Name"],["email","Email","email"],
+["phone","Phone"],["address","Address"],["preferences","Preferences"]
+]},
+"Front Office":{
+key:"frontOffice",fields:[
+["guest_name","Guest Name"],["room_number","Room Number"],
+["check_in_status","Check-in Status","select","Pending,Checked In"],
+["check_out_status","Check-out Status","select","Pending,Checked Out"],
+["notes","Notes"]
+]},
+"Housekeeping":{
+key:"housekeeping",fields:[
+["room_number","Room Number"],["assigned_staff","Assigned Staff"],
+["cleaning_status","Cleaning Status","select","Pending,In Progress,Completed"],
+["notes","Notes"]
+]},
+"Enquiry Management":{
+key:"enquiries",fields:[
+["guest_name","Guest Name"],["email","Email","email"],
+["phone","Phone"],["enquiry_type","Enquiry Type"],
+["message","Message"],["status","Status","select","New,Contacted,Converted,Closed"]
+]},
+"Complaints & Feedback":{
+key:"complaints",fields:[
+["guest_name","Guest Name"],["room_number","Room Number"],
+["subject","Subject"],["description","Description"],
+["status","Status","select","Open,In Progress,Resolved"]
+]},
+"Billing & Payments":{
+key:"payments",fields:[
+["guest_name","Guest Name"],["reservation_id","Reservation ID"],
+["amount","Amount","number"],
+["payment_method","Payment Method","select","Cash,Card,UPI,Bank Transfer"],
+["payment_status","Payment Status","select","Pending,Paid,Refunded"]
+]},
+"Staff Management":{
+key:"staff",fields:[
+["full_name","Full Name"],["email","Email","email"],
+["phone","Phone"],["role","Role"],["salary","Salary","number"]
+]}
+};
+
+let store=JSON.parse(localStorage.getItem("hotelCRMData")||"{}");
+function save(){localStorage.setItem("hotelCRMData",JSON.stringify(store))}
+function records(key){return store[key]||(store[key]=[])}
+function esc(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const menu=document.getElementById("menu");
+modules.forEach(m=>{
+const b=document.createElement("button");
+b.textContent=m;
+b.onclick=()=>showPage(m);
+menu.appendChild(b);
+});
+
+function showPage(name){
+document.getElementById("pageTitle").textContent=name;
+[...menu.children].forEach(b=>b.classList.toggle("active",b.textContent===name));
+const content=document.getElementById("content");
+
+if(name==="Dashboard"){
+const rooms=records("rooms");
+const guests=records("guests");
+const reservations=records("reservations");
+const payments=records("payments");
+const available=rooms.filter(r=>r.status==="Available").length;
+const revenue=payments.filter(p=>p.payment_status==="Paid").reduce((s,p)=>s+Number(p.amount||0),0);
+content.innerHTML=`
+<div class="cards">
+<div class="card"><p>Total Rooms</p><h2>${rooms.length}</h2></div>
+<div class="card"><p>Available Rooms</p><h2>${available}</h2></div>
+<div class="card"><p>Total Guests</p><h2>${guests.length}</h2></div>
+<div class="card"><p>Total Reservations</p><h2>${reservations.length}</h2></div>
+<div class="card"><p>Paid Revenue</p><h2>₹${revenue.toLocaleString("en-IN")}</h2></div>
+</div>
+<div class="panel"><h3>Welcome to Hotel Management CRM</h3>
+<p>Manage your hotel operations using the sidebar modules.</p></div>`;
+return;
+}
+
+if(name==="Reports & Analytics"){
+const keys=Object.keys(definitions);
+content.innerHTML=`<div class="cards">${keys.map(k=>`
+<div class="card"><p>${esc(k)}</p><h2>${records(definitions[k].key).length}</h2></div>`).join("")}</div>`;
+return;
+}
+
+if(name==="Settings"){
+content.innerHTML=`<div class="panel"><h3>Application Settings</h3>
+<p>Application: Hotel Management CRM</p>
+<p>Storage: Browser Local Storage</p>
+<p>Version: 1.0</p>
+<button onclick="if(confirm('Clear all CRM records?')){store={};save();showPage('Settings')}">Clear all records</button>
+</div>`;
+return;
+}
+
+const cfg=definitions[name];
+if(!cfg){content.innerHTML="Page not found";return}
+const list=records(cfg.key);
+
+content.innerHTML=`
+<div class="panel">
+<h3>Add ${esc(name)} Record</h3>
+<form id="recordForm">
+${cfg.fields.map(([key,label,type,options])=>{
+let field;
+if(type==="select"){
+field=`<select name="${key}" required>${options.split(",").map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+}else if(key==="message"||key==="notes"||key==="description"){
+field=`<textarea name="${key}" placeholder="${esc(label)}" required></textarea>`;
+}else{
+field=`<input name="${key}" type="${type||"text"}" placeholder="${esc(label)}" ${type==="number"?"min='0'":""} required>`;
+}
+return `<label>${esc(label)}${field}</label>`;
+}).join("")}
+<button type="submit">Save Record</button>
+</form>
+</div>
+
+<div class="panel">
+<h3>${esc(name)} Records (${list.length})</h3>
+<div class="table-wrap">
+<table>
+<thead><tr>${cfg.fields.map(f=>`<th>${esc(f[1])}</th>`).join("")}<th>Action</th></tr></thead>
+<tbody id="recordRows"></tbody>
+</table>
+</div>
+<div id="emptyMessage" class="empty"></div>
+</div>`;
+
+document.getElementById("recordForm").onsubmit=e=>{
+e.preventDefault();
+const fd=new FormData(e.target);
+const item={id:Date.now().toString()};
+cfg.fields.forEach(([key,label,type])=>{
+let v=fd.get(key)||"";
+item[key]=type==="number"?Number(v):String(v);
+});
+list.push(item);
+save();
+showPage(name);
+};
+renderRows(name);
+}
+
+function renderRows(name){
+const cfg=definitions[name];
+if(!cfg)return;
+const list=records(cfg.key);
+const tbody=document.getElementById("recordRows");
+const empty=document.getElementById("emptyMessage");
+if(!tbody)return;
+tbody.innerHTML=list.map(item=>`
+<tr>
+${cfg.fields.map(([key])=>`<td>${esc(item[key])}</td>`).join("")}
+<td><button class="delete" onclick="deleteRecord('${cfg.key}','${item.id}','${name.replace(/'/g,"\\'")}')">Delete</button></td>
+</tr>`).join("");
+empty.textContent=list.length?"":"No records found. Add a record using the form above.";
+}
+
+function deleteRecord(key,id,name){
+if(!confirm("Delete this record?"))return;
+store[key]=records(key).filter(item=>item.id!==id);
+save();
+showPage(name);
+}
+
+showPage("Dashboard");
+</script>
+</body>
+</html>
