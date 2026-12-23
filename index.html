@@ -9,42 +9,166 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#26334a}
-.sidebar{width:245px;background:#14213d;color:white;position:fixed;top:0;bottom:0;left:0;padding:22px 14px;overflow:auto}
+
+/* LOGIN AND REGISTER */
+#authScreen{
+min-height:100vh;display:flex;align-items:center;
+justify-content:center;padding:20px;
+background:linear-gradient(135deg,#14213d,#3659a5)
+}
+.auth-card{
+width:100%;max-width:420px;background:white;
+padding:30px;border-radius:12px;box-shadow:0 10px 30px #0003
+}
+.auth-card h1{text-align:center;color:#14213d;font-size:23px}
+.auth-card h2{margin-top:25px}
+.auth-field{margin-bottom:15px}
+.auth-field label{display:block;font-weight:bold;margin-bottom:6px;font-size:13px}
+.auth-field input{
+width:100%;padding:12px;border:1px solid #d9deea;
+border-radius:6px
+}
+.auth-submit{
+width:100%;padding:12px;background:#3159ad;color:white;
+border:0;border-radius:6px;cursor:pointer;font-weight:bold
+}
+.auth-switch{text-align:center;font-size:14px;margin-top:18px}
+.auth-switch a{color:#3159ad;font-weight:bold;text-decoration:none}
+.auth-message{display:none;padding:10px;border-radius:6px;font-size:13px}
+.auth-message.error{display:block;background:#fee2e2;color:#991b1b}
+.auth-message.success{display:block;background:#dcfce7;color:#166534}
+
+/* CRM DESIGN */
+#crmApp{display:none}
+.sidebar{
+width:245px;background:#14213d;color:white;
+position:fixed;top:0;bottom:0;left:0;
+padding:22px 14px;overflow:auto
+}
 .brand{font-size:22px;font-weight:bold;margin:8px 10px 28px}
-.sidebar button{display:block;width:100%;padding:12px;margin:3px 0;border:0;border-radius:7px;background:transparent;color:#dce5f5;text-align:left;cursor:pointer}
+.sidebar button{
+display:block;width:100%;padding:12px;margin:3px 0;
+border:0;border-radius:7px;background:transparent;
+color:#dce5f5;text-align:left;cursor:pointer
+}
 .sidebar button:hover,.sidebar button.active{background:#3659a5;color:white}
 main{margin-left:245px;padding:25px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:12px}
 header h1{margin:0;font-size:26px}
 .status{color:#168653;font-size:13px}
+.logout-btn{
+background:white;color:#3159ad;border:1px solid #3159ad;
+padding:9px 13px;border-radius:6px;cursor:pointer
+}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px}
 .card,.panel{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 8px #0000000b}
 .card p{color:#758198;font-size:13px;margin:0 0 12px}
 .card h2{margin:0;color:#3159ad}
 .panel{margin-bottom:20px}
 h3{margin-top:0}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #d9deea;border-radius:6px}
-textarea{min-height:42px}
-form button{background:#3159ad;color:white;border:0;border-radius:6px;padding:12px;cursor:pointer}
+#recordForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#recordForm input,#recordForm select,#recordForm textarea{
+width:100%;padding:11px;border:1px solid #d9deea;border-radius:6px
+}
+#recordForm textarea{min-height:42px}
+#recordForm button{
+background:#3159ad;color:white;border:0;border-radius:6px;
+padding:12px;cursor:pointer
+}
 table{width:100%;border-collapse:collapse;margin-top:15px;min-width:600px}
 th,td{padding:12px;text-align:left;border-bottom:1px solid #e8ebf1;font-size:13px}
 th{background:#f4f6fa;color:#526078}
 .table-wrap{overflow:auto}
 .delete{background:#ffecec;color:#bd3535;border:0;padding:7px;border-radius:5px;cursor:pointer}
 .empty{color:#8993a4;padding:18px}
-.hidden{display:none}
+
 @media(max-width:800px){
 .sidebar{position:relative;width:100%;height:auto}
 .sidebar button{display:inline-block;width:auto}
 main{margin:0;padding:15px}
 .cards{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:500px){form{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+@media(max-width:500px){
+#recordForm{grid-template-columns:1fr}
+.cards{grid-template-columns:1fr}
+header{align-items:flex-start;flex-direction:column}
+}
 </style>
 </head>
 
 <body>
+
+<!-- LOGIN AND REGISTER SCREEN -->
+<section id="authScreen">
+<div class="auth-card">
+
+<h1>🏨 Hotel Management CRM</h1>
+
+<!-- LOGIN -->
+<div id="loginPanel">
+<h2>User Login</h2>
+<div id="loginMessage" class="auth-message"></div>
+
+<form id="loginForm">
+<div class="auth-field">
+<label>Email Address</label>
+<input type="email" id="loginEmail" placeholder="Enter email" required>
+</div>
+
+<div class="auth-field">
+<label>Password</label>
+<input type="password" id="loginPassword" placeholder="Enter password" required>
+</div>
+
+<button class="auth-submit" type="submit">Login</button>
+</form>
+
+<p class="auth-switch">
+Don't have an account?
+<a href="#" id="openRegister">Register here</a>
+</p>
+</div>
+
+<!-- REGISTER -->
+<div id="registerPanel" style="display:none">
+<h2>Create Account</h2>
+<div id="registerMessage" class="auth-message"></div>
+
+<form id="registerForm">
+<div class="auth-field">
+<label>Full Name</label>
+<input type="text" id="registerName" placeholder="Enter full name" required>
+</div>
+
+<div class="auth-field">
+<label>Email Address</label>
+<input type="email" id="registerEmail" placeholder="Enter email" required>
+</div>
+
+<div class="auth-field">
+<label>Password</label>
+<input type="password" id="registerPassword" minlength="6" placeholder="Minimum 6 characters" required>
+</div>
+
+<div class="auth-field">
+<label>Confirm Password</label>
+<input type="password" id="confirmPassword" minlength="6" placeholder="Confirm password" required>
+</div>
+
+<button class="auth-submit" type="submit">Register</button>
+</form>
+
+<p class="auth-switch">
+Already have an account?
+<a href="#" id="openLogin">Login here</a>
+</p>
+</div>
+
+</div>
+</section>
+
+<!-- HOTEL CRM -->
+<div id="crmApp">
 
 <aside class="sidebar">
 <div class="brand">🏨 Hotel CRM</div>
@@ -54,12 +178,139 @@ main{margin:0;padding:15px}
 <main>
 <header>
 <h1 id="pageTitle">Dashboard</h1>
-<span class="status">● System Ready</span>
+<div>
+<span id="loggedInUser" class="status"></span>
+<button class="logout-btn" id="logoutButton">Logout</button>
+</div>
 </header>
+
 <div id="content"></div>
 </main>
 
+</div>
+
 <script>
+
+/* ==================================
+   REGISTER AND LOGIN FUNCTIONALITY
+================================== */
+
+const accountKey="hotelCRMUsers";
+const sessionKey="hotelCRMLoginSession";
+
+function getAccounts(){
+try{
+return JSON.parse(localStorage.getItem(accountKey)||"[]");
+}catch(e){return []}
+}
+
+function showMessage(id,message,type){
+const element=document.getElementById(id);
+element.textContent=message;
+element.className="auth-message "+type;
+}
+
+function clearMessage(id){
+const element=document.getElementById(id);
+element.textContent="";
+element.className="auth-message";
+}
+
+document.getElementById("openRegister").onclick=function(e){
+e.preventDefault();
+document.getElementById("loginPanel").style.display="none";
+document.getElementById("registerPanel").style.display="block";
+clearMessage("registerMessage");
+};
+
+document.getElementById("openLogin").onclick=function(e){
+e.preventDefault();
+document.getElementById("registerPanel").style.display="none";
+document.getElementById("loginPanel").style.display="block";
+clearMessage("loginMessage");
+};
+
+/* REGISTER */
+document.getElementById("registerForm").onsubmit=function(e){
+e.preventDefault();
+
+const name=document.getElementById("registerName").value.trim();
+const email=document.getElementById("registerEmail").value.trim().toLowerCase();
+const password=document.getElementById("registerPassword").value;
+const confirm=document.getElementById("confirmPassword").value;
+
+if(password.length<6){
+showMessage("registerMessage","Password must have at least 6 characters.","error");
+return;
+}
+
+if(password!==confirm){
+showMessage("registerMessage","Passwords do not match.","error");
+return;
+}
+
+const accounts=getAccounts();
+
+if(accounts.some(user=>user.email===email)){
+showMessage("registerMessage","Email already registered. Please login.","error");
+return;
+}
+
+accounts.push({name,email,password});
+localStorage.setItem(accountKey,JSON.stringify(accounts));
+
+this.reset();
+
+document.getElementById("registerPanel").style.display="none";
+document.getElementById("loginPanel").style.display="block";
+document.getElementById("loginEmail").value=email;
+
+showMessage("loginMessage","Registration successful! Please login.","success");
+};
+
+/* LOGIN */
+document.getElementById("loginForm").onsubmit=function(e){
+e.preventDefault();
+
+const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+const password=document.getElementById("loginPassword").value;
+
+const user=getAccounts().find(
+u=>u.email===email && u.password===password
+);
+
+if(!user){
+showMessage("loginMessage","Invalid email or password.","error");
+return;
+}
+
+localStorage.setItem(sessionKey,JSON.stringify({email:user.email}));
+enterCRM(user);
+};
+
+/* OPEN CRM */
+function enterCRM(user){
+document.getElementById("authScreen").style.display="none";
+document.getElementById("crmApp").style.display="block";
+document.getElementById("loggedInUser").textContent="Welcome, "+user.name;
+showPage("Dashboard");
+}
+
+/* LOGOUT */
+document.getElementById("logoutButton").onclick=function(){
+localStorage.removeItem(sessionKey);
+document.getElementById("crmApp").style.display="none";
+document.getElementById("authScreen").style.display="flex";
+document.getElementById("loginForm").reset();
+document.getElementById("registerPanel").style.display="none";
+document.getElementById("loginPanel").style.display="block";
+clearMessage("loginMessage");
+};
+
+/* ==================================
+   EXISTING HOTEL CRM PROGRAM
+================================== */
+
 const modules=[
 "Dashboard","Property Management","Room Management","Reservations",
 "Guest CRM","Front Office","Housekeeping","Enquiry Management",
@@ -132,13 +383,23 @@ key:"staff",fields:[
 };
 
 let store=JSON.parse(localStorage.getItem("hotelCRMData")||"{}");
-function save(){localStorage.setItem("hotelCRMData",JSON.stringify(store))}
-function records(key){return store[key]||(store[key]=[])}
+
+function save(){
+localStorage.setItem("hotelCRMData",JSON.stringify(store));
+}
+
+function records(key){
+return store[key]||(store[key]=[]);
+}
+
 function esc(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
 const menu=document.getElementById("menu");
+
 modules.forEach(m=>{
 const b=document.createElement("button");
 b.textContent=m;
@@ -147,17 +408,28 @@ menu.appendChild(b);
 });
 
 function showPage(name){
+
 document.getElementById("pageTitle").textContent=name;
-[...menu.children].forEach(b=>b.classList.toggle("active",b.textContent===name));
+
+[...menu.children].forEach(b=>
+b.classList.toggle("active",b.textContent===name)
+);
+
 const content=document.getElementById("content");
 
 if(name==="Dashboard"){
+
 const rooms=records("rooms");
 const guests=records("guests");
 const reservations=records("reservations");
 const payments=records("payments");
+
 const available=rooms.filter(r=>r.status==="Available").length;
-const revenue=payments.filter(p=>p.payment_status==="Paid").reduce((s,p)=>s+Number(p.amount||0),0);
+
+const revenue=payments.filter(
+p=>p.payment_status==="Paid"
+).reduce((s,p)=>s+Number(p.amount||0),0);
+
 content.innerHTML=`
 <div class="cards">
 <div class="card"><p>Total Rooms</p><h2>${rooms.length}</h2></div>
@@ -166,20 +438,25 @@ content.innerHTML=`
 <div class="card"><p>Total Reservations</p><h2>${reservations.length}</h2></div>
 <div class="card"><p>Paid Revenue</p><h2>₹${revenue.toLocaleString("en-IN")}</h2></div>
 </div>
-<div class="panel"><h3>Welcome to Hotel Management CRM</h3>
-<p>Manage your hotel operations using the sidebar modules.</p></div>`;
+<div class="panel">
+<h3>Welcome to Hotel Management CRM</h3>
+<p>Manage your hotel operations using the sidebar modules.</p>
+</div>`;
 return;
 }
 
 if(name==="Reports & Analytics"){
 const keys=Object.keys(definitions);
 content.innerHTML=`<div class="cards">${keys.map(k=>`
-<div class="card"><p>${esc(k)}</p><h2>${records(definitions[k].key).length}</h2></div>`).join("")}</div>`;
+<div class="card"><p>${esc(k)}</p>
+<h2>${records(definitions[k].key).length}</h2></div>`).join("")}</div>`;
 return;
 }
 
 if(name==="Settings"){
-content.innerHTML=`<div class="panel"><h3>Application Settings</h3>
+content.innerHTML=`
+<div class="panel">
+<h3>Application Settings</h3>
 <p>Application: Hotel Management CRM</p>
 <p>Storage: Browser Local Storage</p>
 <p>Version: 1.0</p>
@@ -189,7 +466,12 @@ return;
 }
 
 const cfg=definitions[name];
-if(!cfg){content.innerHTML="Page not found";return}
+
+if(!cfg){
+content.innerHTML="Page not found";
+return;
+}
+
 const list=records(cfg.key);
 
 content.innerHTML=`
@@ -198,8 +480,11 @@ content.innerHTML=`
 <form id="recordForm">
 ${cfg.fields.map(([key,label,type,options])=>{
 let field;
+
 if(type==="select"){
-field=`<select name="${key}" required>${options.split(",").map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+field=`<select name="${key}" required>
+${options.split(",").map(o=>`<option>${esc(o)}</option>`).join("")}
+</select>`;
 }else if(key==="message"||key==="notes"||key==="description"){
 field=`<textarea name="${key}" placeholder="${esc(label)}" required></textarea>`;
 }else{
@@ -215,7 +500,12 @@ return `<label>${esc(label)}${field}</label>`;
 <h3>${esc(name)} Records (${list.length})</h3>
 <div class="table-wrap">
 <table>
-<thead><tr>${cfg.fields.map(f=>`<th>${esc(f[1])}</th>`).join("")}<th>Action</th></tr></thead>
+<thead>
+<tr>
+${cfg.fields.map(f=>`<th>${esc(f[1])}</th>`).join("")}
+<th>Action</th>
+</tr>
+</thead>
 <tbody id="recordRows"></tbody>
 </table>
 </div>
@@ -224,42 +514,74 @@ return `<label>${esc(label)}${field}</label>`;
 
 document.getElementById("recordForm").onsubmit=e=>{
 e.preventDefault();
+
 const fd=new FormData(e.target);
 const item={id:Date.now().toString()};
+
 cfg.fields.forEach(([key,label,type])=>{
 let v=fd.get(key)||"";
 item[key]=type==="number"?Number(v):String(v);
 });
+
 list.push(item);
 save();
 showPage(name);
 };
+
 renderRows(name);
 }
 
 function renderRows(name){
+
 const cfg=definitions[name];
 if(!cfg)return;
+
 const list=records(cfg.key);
 const tbody=document.getElementById("recordRows");
 const empty=document.getElementById("emptyMessage");
+
 if(!tbody)return;
+
 tbody.innerHTML=list.map(item=>`
 <tr>
 ${cfg.fields.map(([key])=>`<td>${esc(item[key])}</td>`).join("")}
-<td><button class="delete" onclick="deleteRecord('${cfg.key}','${item.id}','${name.replace(/'/g,"\\'")}')">Delete</button></td>
+<td>
+<button class="delete"
+onclick="deleteRecord('${cfg.key}','${item.id}','${name.replace(/'/g,"\\'")}')">
+Delete
+</button>
+</td>
 </tr>`).join("");
+
 empty.textContent=list.length?"":"No records found. Add a record using the form above.";
 }
 
 function deleteRecord(key,id,name){
+
 if(!confirm("Delete this record?"))return;
+
 store[key]=records(key).filter(item=>item.id!==id);
 save();
 showPage(name);
 }
 
-showPage("Dashboard");
+/* Restore login after browser refresh */
+try{
+const session=JSON.parse(localStorage.getItem(sessionKey)||"null");
+
+if(session){
+const user=getAccounts().find(item=>item.email===session.email);
+
+if(user){
+enterCRM(user);
+}else{
+localStorage.removeItem(sessionKey);
+}
+}
+}catch(error){
+localStorage.removeItem(sessionKey);
+}
+
 </script>
 </body>
 </html>
