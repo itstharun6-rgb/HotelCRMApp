@@ -94,6 +94,40 @@ main{margin:0;padding:15px}
 header{align-items:flex-start;flex-direction:column}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+   // ==================================
+// SUPABASE DATABASE CONNECTION
+// ==================================
+
+const SUPABASE_URL = "https://kunhekasxbwnwqltzajp.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_e1sfzR9o21Tq0XyPyODfBw_LwooXYHL";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+console.log("Supabase client initialized!");
+
+// Test database connection
+async function testSupabaseDatabase() {
+
+    const { data, error } = await supabaseClient
+        .from("properties")
+        .select("id")
+        .limit(1);
+
+    if (error) {
+        console.error("Database error:", error.message);
+    } else {
+        console.log("Database connected successfully!");
+        console.log(data);
+    }
+}
+
+testSupabaseDatabase();
+</script>
 </head>
 
 <body>
