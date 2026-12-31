@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,12 +20,10 @@ width:100%;max-width:420px;background:white;
 padding:30px;border-radius:12px;box-shadow:0 10px 30px #0003
 }
 .auth-card h1{text-align:center;color:#14213d;font-size:23px}
-.auth-card h2{margin-top:25px}
 .auth-field{margin-bottom:15px}
 .auth-field label{display:block;font-weight:bold;margin-bottom:6px;font-size:13px}
 .auth-field input{
-width:100%;padding:12px;border:1px solid #d9deea;
-border-radius:6px
+width:100%;padding:12px;border:1px solid #d9deea;border-radius:6px
 }
 .auth-submit{
 width:100%;padding:12px;background:#3159ad;color:white;
@@ -67,8 +64,10 @@ padding:9px 13px;border-radius:6px;cursor:pointer
 .panel{margin-bottom:20px}
 h3{margin-top:0}
 #recordForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#recordForm label{display:block;font-size:13px;font-weight:bold}
 #recordForm input,#recordForm select,#recordForm textarea{
-width:100%;padding:11px;border:1px solid #d9deea;border-radius:6px
+display:block;width:100%;margin-top:6px;padding:11px;
+border:1px solid #d9deea;border-radius:6px
 }
 #recordForm textarea{min-height:42px}
 #recordForm button{
@@ -81,6 +80,7 @@ th{background:#f4f6fa;color:#526078}
 .table-wrap{overflow:auto}
 .delete{background:#ffecec;color:#bd3535;border:0;padding:7px;border-radius:5px;cursor:pointer}
 .empty{color:#8993a4;padding:18px}
+.note{background:#fff7df;border-left:4px solid #d69e22;padding:12px;margin-bottom:16px;font-size:13px}
 
 @media(max-width:800px){
 .sidebar{position:relative;width:100%;height:auto}
@@ -94,51 +94,19 @@ main{margin:0;padding:15px}
 header{align-items:flex-start;flex-direction:column}
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-   // ==================================
-// SUPABASE DATABASE CONNECTION
-// ==================================
 
-const SUPABASE_URL = "https://kunhekasxbwnwqltzajp.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_e1sfzR9o21Tq0XyPyODfBw_LwooXYHL";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-console.log("Supabase client initialized!");
-
-// Test database connection
-async function testSupabaseDatabase() {
-
-    const { data, error } = await supabaseClient
-        .from("properties")
-        .select("id")
-        .limit(1);
-
-    if (error) {
-        console.error("Database error:", error.message);
-    } else {
-        console.log("Database connected successfully!");
-        console.log(data);
-    }
-}
-
-testSupabaseDatabase();
-</script>
+<!-- SUPABASE LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
 
-<!-- LOGIN AND REGISTER SCREEN -->
+<!-- LOGIN SCREEN -->
 <section id="authScreen">
 <div class="auth-card">
 
 <h1>🏨 Hotel Management CRM</h1>
 
-<!-- LOGIN -->
 <div id="loginPanel">
 <h2>User Login</h2>
 <div id="loginMessage" class="auth-message"></div>
@@ -163,7 +131,6 @@ Don't have an account?
 </p>
 </div>
 
-<!-- REGISTER -->
 <div id="registerPanel" style="display:none">
 <h2>Create Account</h2>
 <div id="registerMessage" class="auth-message"></div>
@@ -171,22 +138,22 @@ Don't have an account?
 <form id="registerForm">
 <div class="auth-field">
 <label>Full Name</label>
-<input type="text" id="registerName" placeholder="Enter full name" required>
+<input type="text" id="registerName" required>
 </div>
 
 <div class="auth-field">
 <label>Email Address</label>
-<input type="email" id="registerEmail" placeholder="Enter email" required>
+<input type="email" id="registerEmail" required>
 </div>
 
 <div class="auth-field">
 <label>Password</label>
-<input type="password" id="registerPassword" minlength="6" placeholder="Minimum 6 characters" required>
+<input type="password" id="registerPassword" minlength="6" required>
 </div>
 
 <div class="auth-field">
 <label>Confirm Password</label>
-<input type="password" id="confirmPassword" minlength="6" placeholder="Confirm password" required>
+<input type="password" id="confirmPassword" minlength="6" required>
 </div>
 
 <button class="auth-submit" type="submit">Register</button>
@@ -201,7 +168,7 @@ Already have an account?
 </div>
 </section>
 
-<!-- HOTEL CRM -->
+<!-- CRM APPLICATION -->
 <div id="crmApp">
 
 <aside class="sidebar">
@@ -226,7 +193,49 @@ Already have an account?
 <script>
 
 /* ==================================
-   REGISTER AND LOGIN FUNCTIONALITY
+   SUPABASE CONNECTION
+================================== */
+
+const SUPABASE_URL = "https://kunhekasxbwnwqltzajp.supabase.co";
+
+// Add your Supabase Publishable key below
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+let supabaseClient = null;
+
+if(window.supabase &&
+SUPABASE_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE"){
+
+supabaseClient = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+console.log("Supabase client initialized!");
+
+testSupabaseDatabase();
+
+}else{
+console.warn("Supabase key is not configured.");
+}
+
+async function testSupabaseDatabase(){
+
+const {data,error} = await supabaseClient
+.from("properties")
+.select("id")
+.limit(1);
+
+if(error){
+console.error("Database error:",error.message);
+}else{
+console.log("Supabase properties table read test successful:",data);
+}
+
+}
+
+/* ==================================
+   LOGIN AND REGISTER
 ================================== */
 
 const accountKey="hotelCRMUsers";
@@ -239,15 +248,15 @@ return JSON.parse(localStorage.getItem(accountKey)||"[]");
 }
 
 function showMessage(id,message,type){
-const element=document.getElementById(id);
-element.textContent=message;
-element.className="auth-message "+type;
+const el=document.getElementById(id);
+el.textContent=message;
+el.className="auth-message "+type;
 }
 
 function clearMessage(id){
-const element=document.getElementById(id);
-element.textContent="";
-element.className="auth-message";
+const el=document.getElementById(id);
+el.textContent="";
+el.className="auth-message";
 }
 
 document.getElementById("openRegister").onclick=function(e){
@@ -265,7 +274,9 @@ clearMessage("loginMessage");
 };
 
 /* REGISTER */
+
 document.getElementById("registerForm").onsubmit=function(e){
+
 e.preventDefault();
 
 const name=document.getElementById("registerName").value.trim();
@@ -285,12 +296,13 @@ return;
 
 const accounts=getAccounts();
 
-if(accounts.some(user=>user.email===email)){
-showMessage("registerMessage","Email already registered. Please login.","error");
+if(accounts.some(u=>u.email===email)){
+showMessage("registerMessage","Email already registered.","error");
 return;
 }
 
 accounts.push({name,email,password});
+
 localStorage.setItem(accountKey,JSON.stringify(accounts));
 
 this.reset();
@@ -300,10 +312,13 @@ document.getElementById("loginPanel").style.display="block";
 document.getElementById("loginEmail").value=email;
 
 showMessage("loginMessage","Registration successful! Please login.","success");
+
 };
 
 /* LOGIN */
+
 document.getElementById("loginForm").onsubmit=function(e){
+
 e.preventDefault();
 
 const email=document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -319,104 +334,199 @@ return;
 }
 
 localStorage.setItem(sessionKey,JSON.stringify({email:user.email}));
+
 enterCRM(user);
+
 };
 
 /* OPEN CRM */
+
 function enterCRM(user){
+
 document.getElementById("authScreen").style.display="none";
 document.getElementById("crmApp").style.display="block";
 document.getElementById("loggedInUser").textContent="Welcome, "+user.name;
+
 showPage("Dashboard");
+
 }
 
 /* LOGOUT */
+
 document.getElementById("logoutButton").onclick=function(){
+
 localStorage.removeItem(sessionKey);
+
 document.getElementById("crmApp").style.display="none";
 document.getElementById("authScreen").style.display="flex";
+
 document.getElementById("loginForm").reset();
 document.getElementById("registerPanel").style.display="none";
 document.getElementById("loginPanel").style.display="block";
+
 clearMessage("loginMessage");
+
 };
 
 /* ==================================
-   EXISTING HOTEL CRM PROGRAM
+   HOTEL CRM MODULES
 ================================== */
 
 const modules=[
-"Dashboard","Property Management","Room Management","Reservations",
-"Guest CRM","Front Office","Housekeeping","Enquiry Management",
-"Complaints & Feedback","Billing & Payments","Staff Management",
-"Reports & Analytics","Settings"
+"Dashboard",
+"Property Management",
+"Room Management",
+"Reservations",
+"Guest CRM",
+"Front Office",
+"Housekeeping",
+"Enquiry Management",
+"Complaints & Feedback",
+"Billing & Payments",
+"Staff Management",
+"Reports & Analytics",
+"Settings"
 ];
 
 const definitions={
+
 "Property Management":{
-key:"properties",fields:[
-["name","Property Name"],["address","Address"],["city","City"],["country","Country"]
-]},
+key:"properties",
+fields:[
+["name","Property Name"],
+["address","Address"],
+["city","City"],
+["country","Country"]
+]
+},
+
 "Room Management":{
-key:"rooms",fields:[
-["room_number","Room Number"],["room_type","Room Type"],
+key:"rooms",
+fields:[
+["room_number","Room Number"],
+["room_type","Room Type","select","Standard,Deluxe,Suite,Family"],
 ["price_per_night","Price Per Night","number"],
 ["status","Status","select","Available,Occupied,Maintenance"],
 ["amenities","Amenities"]
-]},
+]
+},
+
 "Reservations":{
-key:"reservations",fields:[
-["guest_name","Guest Name"],["room_number","Room Number"],
-["check_in","Check-in Date","date"],["check_out","Check-out Date","date"],
-["adults","Adults","number"],["children","Children","number"],
+key:"reservations",
+fields:[
+["booking_date","Booking Date","date"],
+["guest_name","Customer Full Name"],
+["phone","Customer Phone"],
+["room_number","Room Number"],
+["check_in","Stay Start Date","date"],
+["check_out","Stay End Date","date"],
+["adults","Adults","number"],
+["children","Children","number"],
 ["total_amount","Total Amount","number"],
-["status","Status","select","Pending,Confirmed,Cancelled,Checked In,Checked Out"]
-]},
+["status","Booking Status","select","Pending,Confirmed,Cancelled,Checked In,Checked Out"]
+]
+},
+
 "Guest CRM":{
-key:"guests",fields:[
-["full_name","Full Name"],["email","Email","email"],
-["phone","Phone"],["address","Address"],["preferences","Preferences"]
-]},
+key:"guests",
+fields:[
+["full_name","Full Name"],
+["aadhaar_number","Aadhaar Number (optional)"],
+["phone","Phone Number"],
+["email","Email","email"],
+["date_of_birth","Date of Birth","date"],
+["gender","Gender","select","Prefer not to say,Male,Female,Other"],
+["address","Door No / Street Address"],
+["city","City"],
+["state","State"],
+["postal_code","PIN Code"],
+["country","Country"],
+["nationality","Nationality"],
+["emergency_contact_name","Emergency Contact Name"],
+["emergency_contact_phone","Emergency Contact Phone"],
+["preferences","Special Requests / Preferences"]
+]
+},
+
 "Front Office":{
-key:"frontOffice",fields:[
-["guest_name","Guest Name"],["room_number","Room Number"],
+key:"frontOffice",
+fields:[
+["guest_name","Guest Name"],
+["room_number","Room Number"],
 ["check_in_status","Check-in Status","select","Pending,Checked In"],
 ["check_out_status","Check-out Status","select","Pending,Checked Out"],
 ["notes","Notes"]
-]},
+]
+},
+
 "Housekeeping":{
-key:"housekeeping",fields:[
-["room_number","Room Number"],["assigned_staff","Assigned Staff"],
+key:"housekeeping",
+fields:[
+["room_number","Room Number"],
+["assigned_staff","Assigned Staff"],
 ["cleaning_status","Cleaning Status","select","Pending,In Progress,Completed"],
 ["notes","Notes"]
-]},
+]
+},
+
 "Enquiry Management":{
-key:"enquiries",fields:[
-["guest_name","Guest Name"],["email","Email","email"],
-["phone","Phone"],["enquiry_type","Enquiry Type"],
-["message","Message"],["status","Status","select","New,Contacted,Converted,Closed"]
-]},
+key:"enquiries",
+fields:[
+["guest_name","Guest Name"],
+["email","Email","email"],
+["phone","Phone"],
+["enquiry_type","Enquiry Type"],
+["message","Message"],
+["status","Status","select","New,Contacted,Converted,Closed"]
+]
+},
+
 "Complaints & Feedback":{
-key:"complaints",fields:[
-["guest_name","Guest Name"],["room_number","Room Number"],
-["subject","Subject"],["description","Description"],
+key:"complaints",
+fields:[
+["guest_name","Guest Name"],
+["room_number","Room Number"],
+["subject","Subject"],
+["description","Description"],
 ["status","Status","select","Open,In Progress,Resolved"]
-]},
+]
+},
+
 "Billing & Payments":{
-key:"payments",fields:[
-["guest_name","Guest Name"],["reservation_id","Reservation ID"],
+key:"payments",
+fields:[
+["guest_name","Guest Name"],
+["reservation_id","Reservation ID"],
 ["amount","Amount","number"],
 ["payment_method","Payment Method","select","Cash,Card,UPI,Bank Transfer"],
 ["payment_status","Payment Status","select","Pending,Paid,Refunded"]
-]},
+]
+},
+
 "Staff Management":{
-key:"staff",fields:[
-["full_name","Full Name"],["email","Email","email"],
-["phone","Phone"],["role","Role"],["salary","Salary","number"]
-]}
+key:"staff",
+fields:[
+["full_name","Full Name"],
+["email","Email","email"],
+["phone","Phone"],
+["role","Role"],
+["salary","Salary","number"]
+]
+}
+
 };
 
-let store=JSON.parse(localStorage.getItem("hotelCRMData")||"{}");
+/* ==================================
+   LOCAL STORAGE AND 15 ROOMS
+================================== */
+
+let store={};
+
+try{
+store=JSON.parse(localStorage.getItem("hotelCRMData")||"{}")||{};
+}catch(e){
+store={};
+}
 
 function save(){
 localStorage.setItem("hotelCRMData",JSON.stringify(store));
@@ -426,20 +536,62 @@ function records(key){
 return store[key]||(store[key]=[]);
 }
 
-function esc(value){
-return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+// Create 15 sample rooms if no rooms exist
+if(records("rooms").length===0){
+
+for(let i=1;i<=15;i++){
+
+records("rooms").push({
+
+id:"default-room-"+i,
+room_number:String(100+i),
+room_type:i<=8?"Standard":i<=12?"Deluxe":"Suite",
+price_per_night:i<=8?1500:i<=12?2500:4000,
+status:"Available",
+amenities:"Wi-Fi, TV"
+
+});
+
 }
+
+save();
+
+}
+
+/* ESCAPE HTML */
+
+function esc(value){
+
+return String(value??"").replace(/[&<>"']/g,c=>({
+
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+
+}[c]));
+
+}
+
+/* CREATE MENU */
 
 const menu=document.getElementById("menu");
 
 modules.forEach(m=>{
+
 const b=document.createElement("button");
+
 b.textContent=m;
 b.onclick=()=>showPage(m);
+
 menu.appendChild(b);
+
 });
+
+/* ==================================
+   DISPLAY PAGES
+================================== */
 
 function showPage(name){
 
@@ -451,6 +603,8 @@ b.classList.toggle("active",b.textContent===name)
 
 const content=document.getElementById("content");
 
+/* DASHBOARD */
+
 if(name==="Dashboard"){
 
 const rooms=records("rooms");
@@ -458,45 +612,103 @@ const guests=records("guests");
 const reservations=records("reservations");
 const payments=records("payments");
 
-const available=rooms.filter(r=>r.status==="Available").length;
+const available=rooms.filter(
+r=>r.status==="Available"
+).length;
 
 const revenue=payments.filter(
 p=>p.payment_status==="Paid"
 ).reduce((s,p)=>s+Number(p.amount||0),0);
 
 content.innerHTML=`
+
 <div class="cards">
-<div class="card"><p>Total Rooms</p><h2>${rooms.length}</h2></div>
-<div class="card"><p>Available Rooms</p><h2>${available}</h2></div>
-<div class="card"><p>Total Guests</p><h2>${guests.length}</h2></div>
-<div class="card"><p>Total Reservations</p><h2>${reservations.length}</h2></div>
-<div class="card"><p>Paid Revenue</p><h2>₹${revenue.toLocaleString("en-IN")}</h2></div>
+
+<div class="card">
+<p>Total Rooms</p>
+<h2>${rooms.length}</h2>
 </div>
+
+<div class="card">
+<p>Available Rooms</p>
+<h2>${available}</h2>
+</div>
+
+<div class="card">
+<p>Total Guests</p>
+<h2>${guests.length}</h2>
+</div>
+
+<div class="card">
+<p>Total Reservations</p>
+<h2>${reservations.length}</h2>
+</div>
+
+<div class="card">
+<p>Paid Revenue</p>
+<h2>₹${revenue.toLocaleString("en-IN")}</h2>
+</div>
+
+</div>
+
 <div class="panel">
 <h3>Welcome to Hotel Management CRM</h3>
 <p>Manage your hotel operations using the sidebar modules.</p>
-</div>`;
+<p>15 sample rooms are created automatically on first use.</p>
+</div>
+
+`;
+
 return;
+
 }
+
+/* REPORTS */
 
 if(name==="Reports & Analytics"){
+
 const keys=Object.keys(definitions);
-content.innerHTML=`<div class="cards">${keys.map(k=>`
-<div class="card"><p>${esc(k)}</p>
-<h2>${records(definitions[k].key).length}</h2></div>`).join("")}</div>`;
+
+content.innerHTML=`
+<div class="cards">
+${keys.map(k=>`
+<div class="card">
+<p>${esc(k)}</p>
+<h2>${records(definitions[k].key).length}</h2>
+</div>
+`).join("")}
+</div>`;
+
 return;
+
 }
 
+/* SETTINGS */
+
 if(name==="Settings"){
+
 content.innerHTML=`
+
 <div class="panel">
 <h3>Application Settings</h3>
+
 <p>Application: Hotel Management CRM</p>
-<p>Storage: Browser Local Storage</p>
-<p>Version: 1.0</p>
-<button onclick="if(confirm('Clear all CRM records?')){store={};save();showPage('Settings')}">Clear all records</button>
+<p>Storage: Browser Local Storage (demo)</p>
+<p>Version: 1.1</p>
+
+<div class="note">
+Do not enter real Aadhaar numbers in this demo.
+Browser Local Storage is not encrypted or suitable for sensitive personal data.
+</div>
+
+<button onclick="if(confirm('Clear all CRM records?')){store={};save();showPage('Settings')}">
+Clear all records
+</button>
+
 </div>`;
+
 return;
+
 }
 
 const cfg=definitions[name];
@@ -508,114 +720,227 @@ return;
 
 const list=records(cfg.key);
 
+const privacyNote=name==="Guest CRM"?`
+
+<div class="note">
+Aadhaar is optional. Use a dummy value for testing.
+Do not store real Aadhaar numbers in browser Local Storage.
+</div>
+
+`:"";
+
+/* FORM AND TABLE */
+
 content.innerHTML=`
+
 <div class="panel">
+
 <h3>Add ${esc(name)} Record</h3>
+
+${privacyNote}
+
 <form id="recordForm">
+
 ${cfg.fields.map(([key,label,type,options])=>{
-let field;
+
+let field="";
 
 if(type==="select"){
-field=`<select name="${key}" required>
-${options.split(",").map(o=>`<option>${esc(o)}</option>`).join("")}
+
+field=`
+<select name="${key}" required>
+${options.split(",").map(o=>`
+<option>${esc(o)}</option>
+`).join("")}
 </select>`;
-}else if(key==="message"||key==="notes"||key==="description"){
-field=`<textarea name="${key}" placeholder="${esc(label)}" required></textarea>`;
+
+}else if(
+key==="message"||
+key==="notes"||
+key==="description"||
+key==="preferences"
+){
+
+field=`
+<textarea name="${key}" placeholder="${esc(label)}"></textarea>`;
+
 }else{
-field=`<input name="${key}" type="${type||"text"}" placeholder="${esc(label)}" ${type==="number"?"min='0'":""} required>`;
+
+field=`
+<input
+name="${key}"
+type="${type||"text"}"
+placeholder="${esc(label)}"
+${type==="number"?"min='0'":""}
+${key==="aadhaar_number"?'inputmode="numeric" maxlength="12" pattern="[0-9]{12}"':''}
+required>`;
+
 }
+
 return `<label>${esc(label)}${field}</label>`;
+
 }).join("")}
+
 <button type="submit">Save Record</button>
+
 </form>
 </div>
 
 <div class="panel">
+
 <h3>${esc(name)} Records (${list.length})</h3>
+
 <div class="table-wrap">
+
 <table>
+
 <thead>
 <tr>
 ${cfg.fields.map(f=>`<th>${esc(f[1])}</th>`).join("")}
 <th>Action</th>
 </tr>
 </thead>
+
 <tbody id="recordRows"></tbody>
+
 </table>
+
 </div>
+
 <div id="emptyMessage" class="empty"></div>
-</div>`;
+
+</div>
+
+`;
+
+/* SAVE RECORD */
 
 document.getElementById("recordForm").onsubmit=e=>{
+
 e.preventDefault();
 
 const fd=new FormData(e.target);
+
 const item={id:Date.now().toString()};
 
 cfg.fields.forEach(([key,label,type])=>{
+
 let v=fd.get(key)||"";
+
 item[key]=type==="number"?Number(v):String(v);
+
 });
 
+if(name==="Reservations"&&item.check_out<=item.check_in){
+
+alert("Stay end date must be after stay start date.");
+return;
+
+}
+
 list.push(item);
+
 save();
+
 showPage(name);
+
 };
 
 renderRows(name);
+
 }
+
+/* ==================================
+   DISPLAY RECORDS
+================================== */
 
 function renderRows(name){
 
 const cfg=definitions[name];
+
 if(!cfg)return;
 
 const list=records(cfg.key);
+
 const tbody=document.getElementById("recordRows");
 const empty=document.getElementById("emptyMessage");
 
 if(!tbody)return;
 
 tbody.innerHTML=list.map(item=>`
+
 <tr>
-${cfg.fields.map(([key])=>`<td>${esc(item[key])}</td>`).join("")}
+
+${cfg.fields.map(([key])=>`
+<td>${esc(item[key])}</td>
+`).join("")}
+
 <td>
+
 <button class="delete"
 onclick="deleteRecord('${cfg.key}','${item.id}','${name.replace(/'/g,"\\'")}')">
+
 Delete
+
 </button>
+
 </td>
-</tr>`).join("");
+
+</tr>
+
+`).join("");
 
 empty.textContent=list.length?"":"No records found. Add a record using the form above.";
+
 }
+
+/* DELETE RECORD */
 
 function deleteRecord(key,id,name){
 
 if(!confirm("Delete this record?"))return;
 
 store[key]=records(key).filter(item=>item.id!==id);
+
 save();
+
 showPage(name);
+
 }
 
-/* Restore login after browser refresh */
+/* RESTORE LOGIN AFTER REFRESH */
+
 try{
-const session=JSON.parse(localStorage.getItem(sessionKey)||"null");
+
+const session=JSON.parse(
+localStorage.getItem(sessionKey)||"null"
+);
 
 if(session){
-const user=getAccounts().find(item=>item.email===session.email);
+
+const user=getAccounts().find(
+item=>item.email===session.email
+);
 
 if(user){
+
 enterCRM(user);
+
 }else{
+
 localStorage.removeItem(sessionKey);
+
 }
+
 }
+
 }catch(error){
+
 localStorage.removeItem(sessionKey);
+
 }
 
 </script>
+
 </body>
 </html>
